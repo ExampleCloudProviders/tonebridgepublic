@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Webhooks | Tonebridge</title>
+<meta name="description" content="Subscription, user and number events pushed to your endpoint.">
+<meta property="og:title" content="Webhooks | Tonebridge">
+<meta property="og:description" content="Subscription, user and number events pushed to your endpoint.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<style>:root{--primary:#0d9488;--primary-dark:#0f766e;--accent:#fbbf24;--ink:#0b1f1e;--hero-from:#042f2e;--hero-to:#0f766e;--font:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif}</style>
+</head>
+<body>
+<div class="announce"><a href="../products/recording-transcription.html">New: AI Transcription now summarises every call in 31 languages <span aria-hidden="true">→</span></a></div>
+<header class="site-header">
+<div class="container header-inner">
+<a class="brand" href="../index.html" aria-label="Tonebridge home"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="var(--primary)"/><rect x="8" y="12" width="3" height="8" rx="1.5" fill="var(--accent)"/><rect x="13" y="8" width="3" height="16" rx="1.5" fill="var(--accent)"/><rect x="18" y="10" width="3" height="12" rx="1.5" fill="var(--accent)"/><rect x="23" y="13" width="3" height="6" rx="1.5" fill="var(--accent)"/></svg><span class="wordmark">Tonebridge</span></a>
+<button class="nav-toggle" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
+<nav class="main-nav" aria-label="Main"><a href="../products/index.html">Products</a><a href="../solutions.html">Solutions</a><a href="../pricing.html">Pricing</a><a href="../partners.html">Partners</a><a href="../developers.html" class="active">Developers</a><a href="../company.html">Company</a></nav>
+<div class="header-actions"><a class="link-quiet" href="../contact.html">Contact</a><a class="btn btn-primary btn-sm" href="../contact.html?topic=sales">Book a demo</a></div>
+</div>
+</header>
+<main id="main">
+<section class="docs-hero"><div class="container"><p class="eyebrow"><a href="index.html">Tonebridge Partner API and Usage Billing Files</a></p><h1>Webhooks</h1><p class="lead-dark">Subscription, user and number events pushed to your endpoint.</p></div></section>
+<section class="section"><div class="container docs-layout"><aside class="docs-nav"><p class="docs-nav-title">Partner API reference</p><a href="index.html">Overview</a><a href="getting-started.html">Getting started</a><a href="authentication.html">Authentication</a><a href="catalog.html">Catalog and pricing</a><a href="customers.html">Customers</a><a href="resellers.html">Resellers</a><a href="subscriptions.html">Seat subscriptions</a><a href="addons.html">Add-ons</a><a href="users-numbers.html">Users, licences and numbers</a><a href="validation.html">Order validation and rules</a><a href="webhooks.html" class="active">Webhooks</a><a href="usage-billing-file.html">Usage billing file</a><a href="cdr-file.html">CDR detail file</a><a class="docs-md" href="tonebridge-api.md">Download as Markdown</a></aside><article class="docs-content prose"><p>Register an HTTPS endpoint to receive events. Each delivery carries an HMAC-SHA256 signature of the raw body in the <code>X-Tonebridge-Signature</code> header, computed with the endpoint secret (<code>YOUR_WEBHOOK_SECRET</code>). Deliveries that do not get a <code>2xx</code> within 10 seconds are retried with exponential backoff for 48 hours.</p>
+<div class="endpoint" id="post-webhooks">
+<div class="endpoint-head"><span class="method method-post">POST</span><code class="path">/webhooks</code></div>
+<h4>Register an endpoint</h4>
+<h5>Request body</h5>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr></thead><tbody><tr><td>url</td><td>string</td><td>yes</td><td>HTTPS URL</td></tr><tr><td>events</td><td>array</td><td>yes</td><td>Event types, or <code>*</code></td></tr></tbody></table></div>
+<h5>Example request</h5>
+<pre class="code" data-lang="json"><code>{
+  &quot;url&quot;: &quot;https://commerce.partner.example/hooks/tonebridge&quot;,
+  &quot;events&quot;: [
+    &quot;subscription.*&quot;,
+    &quot;number.ported&quot;
+  ]
+}</code></pre>
+<h5>Example response</h5>
+<pre class="code" data-lang="json"><code>{
+  &quot;id&quot;: &quot;whk_2C8N&quot;,
+  &quot;url&quot;: &quot;https://commerce.partner.example/hooks/tonebridge&quot;,
+  &quot;events&quot;: [
+    &quot;subscription.*&quot;,
+    &quot;number.ported&quot;
+  ],
+  &quot;secret&quot;: &quot;YOUR_WEBHOOK_SECRET&quot;,
+  &quot;status&quot;: &quot;active&quot;
+}</code></pre>
+</div>
+<div class="table-wrap"><table><thead><tr><th>Event</th><th>Sent when</th></tr></thead><tbody><tr><td><code>subscription.activated</code></td><td>Provisioning completed</td></tr><tr><td><code>subscription.failed</code></td><td>Provisioning failed</td></tr><tr><td><code>subscription.updated</code></td><td>Quantity, edition or auto-renewal changed</td></tr><tr><td><code>subscription.suspended</code> / <code>subscription.resumed</code></td><td>Status changed</td></tr><tr><td><code>subscription.renewed</code></td><td>Term renewed, with the renewal quantity</td></tr><tr><td><code>subscription.cancelled</code></td><td>Seats released at the end of the term</td></tr><tr><td><code>addon.updated</code></td><td>Add-on added, changed or cancelled</td></tr><tr><td><code>user.licence_assigned</code> / <code>user.licence_unassigned</code></td><td>Seat assignment changed</td></tr><tr><td><code>number.ported</code></td><td>A porting order completed</td></tr><tr><td><code>trial.expiring</code></td><td>A trial ends in 3 days</td></tr><tr><td><code>usage_file.available</code></td><td>The monthly usage billing file and CDR file can be downloaded from the portal (notification only; the files are not in the payload)</td></tr></tbody></table></div>
+<pre class="code" data-lang="json"><code>{
+  &quot;id&quot;: &quot;evt_0F3K&quot;,
+  &quot;type&quot;: &quot;subscription.activated&quot;,
+  &quot;created_at&quot;: &quot;2026-10-02T09:14:31Z&quot;,
+  &quot;data&quot;: {&quot;subscription_id&quot;: &quot;sub_3MZ81&quot;, &quot;customer_id&quot;: &quot;acc_7HD2LQ&quot;, &quot;external_ref&quot;: &quot;SUB-88120&quot;}
+}</code></pre><nav class="docs-pager"><a href="validation.html">← Order validation and rules</a><a href="usage-billing-file.html">Usage billing file →</a></nav></article></div></section>
+</main>
+<footer class="site-footer">
+<div class="container footer-grid">
+<div class="footer-brand"><a class="brand" href="../index.html"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="var(--primary)"/><rect x="8" y="12" width="3" height="8" rx="1.5" fill="var(--accent)"/><rect x="13" y="8" width="3" height="16" rx="1.5" fill="var(--accent)"/><rect x="18" y="10" width="3" height="12" rx="1.5" fill="var(--accent)"/><rect x="23" y="13" width="3" height="6" rx="1.5" fill="var(--accent)"/></svg><span class="wordmark">Tonebridge</span></a><p>Business phone, video meetings and contact center in one cloud platform, delivered with partners in 60 countries.</p>
+<p class="small">Tonebridge Communications, Inc.<br>1700 Larkspur Avenue, Suite 600, Denver, CO 80202, United States</p></div>
+<div><h4>Products</h4><ul><li><a href="../products/business-phone.html">Tonebridge Phone</a></li><li><a href="../products/contact-center.html">Tonebridge Contact Center</a></li><li><a href="../products/recording-transcription.html">Call Recording Vault and AI Transcription</a></li><li><a href="../products/numbers.html">Tonebridge Numbers</a></li><li><a href="../products/global-calling.html">Global Calling and SMS</a></li></ul></div>
+<div><h4>Resources</h4><ul><li><a href="../developers.html">Developers</a></li><li><a href="../docs/index.html">Partner API reference</a></li><li><a href="../pricing.html">Pricing</a></li><li><a href="../solutions.html">Solutions</a></li></ul></div>
+<div><h4>Company</h4><ul><li><a href="../company.html">About us</a></li><li><a href="../partners.html">Partner program</a></li><li><a href="../contact.html">Contact sales</a></li><li><a href="../contact.html?topic=support">Support</a></li></ul></div>
+<div><h4>Legal</h4><ul><li><a href="../legal/terms.html">Terms of service</a></li><li><a href="../legal/privacy.html">Privacy notice</a></li></ul></div>
+</div>
+<div class="container footer-bottom"><span>© 2026 Tonebridge Communications, Inc.. All rights reserved.</span><span>tonebridge.example</span></div>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

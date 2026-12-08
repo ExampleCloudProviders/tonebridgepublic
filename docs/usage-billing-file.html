@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Usage billing file | Tonebridge</title>
+<meta name="description" content="Monthly CSV of metered calling and SMS charges per customer, from the partner portal.">
+<meta property="og:title" content="Usage billing file | Tonebridge">
+<meta property="og:description" content="Monthly CSV of metered calling and SMS charges per customer, from the partner portal.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<style>:root{--primary:#0d9488;--primary-dark:#0f766e;--accent:#fbbf24;--ink:#0b1f1e;--hero-from:#042f2e;--hero-to:#0f766e;--font:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif}</style>
+</head>
+<body>
+<div class="announce"><a href="../products/recording-transcription.html">New: AI Transcription now summarises every call in 31 languages <span aria-hidden="true">→</span></a></div>
+<header class="site-header">
+<div class="container header-inner">
+<a class="brand" href="../index.html" aria-label="Tonebridge home"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="var(--primary)"/><rect x="8" y="12" width="3" height="8" rx="1.5" fill="var(--accent)"/><rect x="13" y="8" width="3" height="16" rx="1.5" fill="var(--accent)"/><rect x="18" y="10" width="3" height="12" rx="1.5" fill="var(--accent)"/><rect x="23" y="13" width="3" height="6" rx="1.5" fill="var(--accent)"/></svg><span class="wordmark">Tonebridge</span></a>
+<button class="nav-toggle" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
+<nav class="main-nav" aria-label="Main"><a href="../products/index.html">Products</a><a href="../solutions.html">Solutions</a><a href="../pricing.html">Pricing</a><a href="../partners.html">Partners</a><a href="../developers.html" class="active">Developers</a><a href="../company.html">Company</a></nav>
+<div class="header-actions"><a class="link-quiet" href="../contact.html">Contact</a><a class="btn btn-primary btn-sm" href="../contact.html?topic=sales">Book a demo</a></div>
+</div>
+</header>
+<main id="main">
+<section class="docs-hero"><div class="container"><p class="eyebrow"><a href="index.html">Tonebridge Partner API and Usage Billing Files</a></p><h1>Usage billing file</h1><p class="lead-dark">Monthly CSV of metered calling and SMS charges per customer, from the partner portal.</p></div></section>
+<section class="section"><div class="container docs-layout"><aside class="docs-nav"><p class="docs-nav-title">Partner API reference</p><a href="index.html">Overview</a><a href="getting-started.html">Getting started</a><a href="authentication.html">Authentication</a><a href="catalog.html">Catalog and pricing</a><a href="customers.html">Customers</a><a href="resellers.html">Resellers</a><a href="subscriptions.html">Seat subscriptions</a><a href="addons.html">Add-ons</a><a href="users-numbers.html">Users, licences and numbers</a><a href="validation.html">Order validation and rules</a><a href="webhooks.html">Webhooks</a><a href="usage-billing-file.html" class="active">Usage billing file</a><a href="cdr-file.html">CDR detail file</a><a class="docs-md" href="tonebridge-api.md">Download as Markdown</a></aside><article class="docs-content prose"><p>International outbound calling, toll-free inbound minutes and SMS are charged on usage, billed monthly in arrears on actual usage. These charges are not available through the API. Tonebridge rates the usage of every customer account and publishes one usage billing file per partner and month, which you use to invoice your customers.</p>
+<h3>Delivery</h3>
+<ul><li>Download it from the partner portal under <strong>Billing → Usage files</strong>, on the <strong>2nd business day</strong> of the following month (US business days), by 12:00 UTC.</li><li>File name: <code>tonebridge-usage_&lt;partner_id&gt;_&lt;YYYY-MM&gt;.csv</code>, for example <code>tonebridge-usage_ptn_4KQ9_2026-10.csv</code>.</li><li>Optional: the portal can also deliver the file to an SFTP folder you provide (Settings → File delivery). There is no API download.</li><li>The <code>usage_file.available</code> webhook and an email to the billing contact announce that the files are ready.</li><li>Files are kept in the portal for 24 months.</li></ul>
+<h3>Format</h3>
+<p>CSV, UTF-8 without BOM, comma separator, double quotes around text that contains a comma, a header row, <code>.</code> as decimal separator. One row per customer per usage SKU per destination country for the period. Customers with no usage in the month have no rows.</p>
+<div class="table-wrap"><table><thead><tr><th>Column</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>period</code></td><td>string</td><td>Billing month, <code>YYYY-MM</code></td></tr><tr><td><code>customer_reference</code></td><td>string</td><td>Your <code>external_ref</code> of the customer account; empty if none was set</td></tr><tr><td><code>reseller_reference</code></td><td>string</td><td>Your <code>external_ref</code> of the reseller (distributors only; empty otherwise)</td></tr><tr><td><code>account_id</code></td><td>string</td><td>Tonebridge account ID, for example <code>acc_7HD2LQ</code></td></tr><tr><td><code>sku</code></td><td>string</td><td><code>TB-USG-INTL</code>, <code>TB-USG-TFIN</code> or <code>TB-USG-SMS</code></td></tr><tr><td><code>destination_country</code></td><td>string</td><td>ISO 3166-1 alpha-2: called country (<code>TB-USG-INTL</code>), country of the toll-free number (<code>TB-USG-TFIN</code>), recipient country (<code>TB-USG-SMS</code>)</td></tr><tr><td><code>line_type</code></td><td>string</td><td><code>landline</code>, <code>mobile</code> or empty (toll-free and SMS)</td></tr><tr><td><code>quantity</code></td><td>decimal</td><td>Billed minutes (each call rounded up to the next full minute) or messages</td></tr><tr><td><code>unit</code></td><td>string</td><td><code>minute</code> or <code>message</code></td></tr><tr><td><code>unit_cost</code></td><td>decimal(4)</td><td>Your partner cost per unit</td></tr><tr><td><code>retail_rate</code></td><td>decimal(4)</td><td>Tonebridge retail rate (MSRP) per unit</td></tr><tr><td><code>amount</code></td><td>decimal(2)</td><td><code>quantity</code> × <code>unit_cost</code>, rounded half up to 2 decimals; this is what Tonebridge invoices you</td></tr><tr><td><code>currency</code></td><td>string</td><td>ISO 4217, the partner currency</td></tr><tr><td><code>record_type</code></td><td>string</td><td><code>usage</code>, or <code>adjustment</code> for a correction to an earlier period</td></tr></tbody></table></div>
+<h3>Sample</h3>
+<pre class="code" data-lang="csv"><code>period,customer_reference,reseller_reference,account_id,sku,destination_country,line_type,quantity,unit,unit_cost,retail_rate,amount,currency,record_type
+2026-10,ACC-3000,,acc_7HD2LQ,TB-USG-INTL,GB,landline,1284,minute,0.0158,0.0210,20.29,USD,usage
+2026-10,ACC-3000,,acc_7HD2LQ,TB-USG-INTL,DE,landline,412,minute,0.0180,0.0240,7.42,USD,usage
+2026-10,ACC-3000,,acc_7HD2LQ,TB-USG-TFIN,US,,6930,minute,0.0218,0.0290,151.07,USD,usage
+2026-10,ACC-3000,,acc_7HD2LQ,TB-USG-SMS,US,,2450,message,0.0068,0.0090,16.66,USD,usage
+2026-10,ACC-3017,,acc_9QW4TZ,TB-USG-INTL,MX,mobile,96,minute,0.0240,0.0320,2.30,USD,usage
+2026-10,ACC-3017,,acc_9QW4TZ,TB-USG-SMS,GB,,310,message,0.0338,0.0450,10.48,USD,usage
+2026-10,ACC-3017,,acc_9QW4TZ,TB-USG-INTL,GB,landline,-14,minute,0.0158,0.0210,-0.22,USD,adjustment</code></pre>
+<h3>Rules</h3>
+<ul><li>Usage is rated at the rate card in force on the date of the call or message. Rate cards are published in the portal on the first day of each month.</li><li>Files are final once published. Corrections (for example a disputed call credited after review) appear as <code>adjustment</code> rows, with a negative <code>quantity</code> and <code>amount</code>, in the next month&#x27;s file.</li><li>Usage from a suspended or cancelled account is still billed for the days it occurred.</li><li>Retail pricing to your customers is your decision; <code>retail_rate</code> is given for reference.</li><li>The total of the file equals the usage section of your monthly Tonebridge invoice, which is issued on the 3rd business day.</li></ul><nav class="docs-pager"><a href="webhooks.html">← Webhooks</a><a href="cdr-file.html">CDR detail file →</a></nav></article></div></section>
+</main>
+<footer class="site-footer">
+<div class="container footer-grid">
+<div class="footer-brand"><a class="brand" href="../index.html"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="var(--primary)"/><rect x="8" y="12" width="3" height="8" rx="1.5" fill="var(--accent)"/><rect x="13" y="8" width="3" height="16" rx="1.5" fill="var(--accent)"/><rect x="18" y="10" width="3" height="12" rx="1.5" fill="var(--accent)"/><rect x="23" y="13" width="3" height="6" rx="1.5" fill="var(--accent)"/></svg><span class="wordmark">Tonebridge</span></a><p>Business phone, video meetings and contact center in one cloud platform, delivered with partners in 60 countries.</p>
+<p class="small">Tonebridge Communications, Inc.<br>1700 Larkspur Avenue, Suite 600, Denver, CO 80202, United States</p></div>
+<div><h4>Products</h4><ul><li><a href="../products/business-phone.html">Tonebridge Phone</a></li><li><a href="../products/contact-center.html">Tonebridge Contact Center</a></li><li><a href="../products/recording-transcription.html">Call Recording Vault and AI Transcription</a></li><li><a href="../products/numbers.html">Tonebridge Numbers</a></li><li><a href="../products/global-calling.html">Global Calling and SMS</a></li></ul></div>
+<div><h4>Resources</h4><ul><li><a href="../developers.html">Developers</a></li><li><a href="../docs/index.html">Partner API reference</a></li><li><a href="../pricing.html">Pricing</a></li><li><a href="../solutions.html">Solutions</a></li></ul></div>
+<div><h4>Company</h4><ul><li><a href="../company.html">About us</a></li><li><a href="../partners.html">Partner program</a></li><li><a href="../contact.html">Contact sales</a></li><li><a href="../contact.html?topic=support">Support</a></li></ul></div>
+<div><h4>Legal</h4><ul><li><a href="../legal/terms.html">Terms of service</a></li><li><a href="../legal/privacy.html">Privacy notice</a></li></ul></div>
+</div>
+<div class="container footer-bottom"><span>© 2026 Tonebridge Communications, Inc.. All rights reserved.</span><span>tonebridge.example</span></div>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

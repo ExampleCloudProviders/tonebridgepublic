@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catalog and pricing | Tonebridge</title>
+<meta name="description" content="Seat editions and add-ons with units, terms, partner cost and MSRP.">
+<meta property="og:title" content="Catalog and pricing | Tonebridge">
+<meta property="og:description" content="Seat editions and add-ons with units, terms, partner cost and MSRP.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<style>:root{--primary:#0d9488;--primary-dark:#0f766e;--accent:#fbbf24;--ink:#0b1f1e;--hero-from:#042f2e;--hero-to:#0f766e;--font:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif}</style>
+</head>
+<body>
+<div class="announce"><a href="../products/recording-transcription.html">New: AI Transcription now summarises every call in 31 languages <span aria-hidden="true">→</span></a></div>
+<header class="site-header">
+<div class="container header-inner">
+<a class="brand" href="../index.html" aria-label="Tonebridge home"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="var(--primary)"/><rect x="8" y="12" width="3" height="8" rx="1.5" fill="var(--accent)"/><rect x="13" y="8" width="3" height="16" rx="1.5" fill="var(--accent)"/><rect x="18" y="10" width="3" height="12" rx="1.5" fill="var(--accent)"/><rect x="23" y="13" width="3" height="6" rx="1.5" fill="var(--accent)"/></svg><span class="wordmark">Tonebridge</span></a>
+<button class="nav-toggle" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
+<nav class="main-nav" aria-label="Main"><a href="../products/index.html">Products</a><a href="../solutions.html">Solutions</a><a href="../pricing.html">Pricing</a><a href="../partners.html">Partners</a><a href="../developers.html" class="active">Developers</a><a href="../company.html">Company</a></nav>
+<div class="header-actions"><a class="link-quiet" href="../contact.html">Contact</a><a class="btn btn-primary btn-sm" href="../contact.html?topic=sales">Book a demo</a></div>
+</div>
+</header>
+<main id="main">
+<section class="docs-hero"><div class="container"><p class="eyebrow"><a href="index.html">Tonebridge Partner API and Usage Billing Files</a></p><h1>Catalog and pricing</h1><p class="lead-dark">Seat editions and add-ons with units, terms, partner cost and MSRP.</p></div></section>
+<section class="section"><div class="container docs-layout"><aside class="docs-nav"><p class="docs-nav-title">Partner API reference</p><a href="index.html">Overview</a><a href="getting-started.html">Getting started</a><a href="authentication.html">Authentication</a><a href="catalog.html" class="active">Catalog and pricing</a><a href="customers.html">Customers</a><a href="resellers.html">Resellers</a><a href="subscriptions.html">Seat subscriptions</a><a href="addons.html">Add-ons</a><a href="users-numbers.html">Users, licences and numbers</a><a href="validation.html">Order validation and rules</a><a href="webhooks.html">Webhooks</a><a href="usage-billing-file.html">Usage billing file</a><a href="cdr-file.html">CDR detail file</a><a class="docs-md" href="tonebridge-api.md">Download as Markdown</a></aside><article class="docs-content prose"><p>The catalog lists the seat SKUs and add-ons you can order through the API, with the unit, the available terms, quantity limits, upgrade paths and your partner cost next to the manufacturer&#x27;s suggested retail price (MSRP). Prices change at most once a quarter and are announced 60 days ahead by email and in the partner portal.</p>
+<div class="callout">Usage SKUs (<code>TB-USG-INTL</code>, <code>TB-USG-TFIN</code>, <code>TB-USG-SMS</code>) are not returned by the catalog. Their per-country rates are published as the monthly rate card (CSV) in the partner portal under Billing → Rate cards, and the public retail rates are on the pricing page.</div>
+<div class="endpoint" id="get-catalog-products">
+<div class="endpoint-head"><span class="method method-get">GET</span><code class="path">/catalog/products</code></div>
+<h4>List products</h4>
+<h5>Parameters</h5>
+<div class="table-wrap"><table><thead><tr><th>Name</th><th>In</th><th>Type</th><th>Required</th><th>Description</th></tr></thead><tbody><tr><td>type</td><td>query</td><td>string</td><td>no</td><td><code>edition</code> or <code>addon</code></td></tr><tr><td>currency</td><td>query</td><td>string</td><td>no</td><td><code>USD</code>, <code>EUR</code>, <code>GBP</code> or <code>AUD</code>; default is the partner currency</td></tr><tr><td>status</td><td>query</td><td>string</td><td>no</td><td><code>active</code> (default) or <code>retired</code></td></tr></tbody></table></div>
+<h5>Example response</h5>
+<pre class="code" data-lang="json"><code>{
+  &quot;data&quot;: [
+    {
+      &quot;sku&quot;: &quot;TB-PH-PRO&quot;,
+      &quot;name&quot;: &quot;Tonebridge Phone Pro&quot;,
+      &quot;family&quot;: &quot;Tonebridge Phone&quot;,
+      &quot;edition&quot;: &quot;Pro&quot;,
+      &quot;type&quot;: &quot;edition&quot;,
+      &quot;unit&quot;: &quot;user&quot;,
+      &quot;terms&quot;: [
+        {
+          &quot;term&quot;: &quot;P1M&quot;,
+          &quot;billing_frequency&quot;: [
+            &quot;monthly&quot;
+          ],
+          &quot;msrp&quot;: 26.0,
+          &quot;partner_cost&quot;: 19.5
+        },
+        {
+          &quot;term&quot;: &quot;P1Y&quot;,
+          &quot;billing_frequency&quot;: [
+            &quot;monthly&quot;,
+            &quot;upfront&quot;
+          ],
+          &quot;msrp&quot;: 22.0,
+          &quot;partner_cost&quot;: 16.5
+        }
+      ],
+      &quot;currency&quot;: &quot;USD&quot;,
+      &quot;min_quantity&quot;: 3,
+      &quot;max_quantity&quot;: 5000,
+      &quot;included&quot;: {
+        &quot;local_numbers_per_user&quot;: 1
+      },
+      &quot;trial&quot;: {
+        &quot;available&quot;: true,
+        &quot;days&quot;: 14,
+        &quot;max_quantity&quot;: 10
+      },
+      &quot;upgrade_to&quot;: [
+        &quot;TB-PH-CC&quot;
+      ],
+      &quot;downgrade_to&quot;: [
+        &quot;TB-PH-ESS&quot;
+      ],
+      &quot;compatible_addons&quot;: [
+        &quot;TB-AD-REC&quot;,
+        &quot;TB-AD-AIT&quot;,
+        &quot;TB-NUM-LOC&quot;,
+        &quot;TB-NUM-TF&quot;
+      ],
+      &quot;status&quot;: &quot;active&quot;
+    }
+  ],
+  &quot;next_cursor&quot;: null
+}</code></pre>
+</div>
+<div class="endpoint" id="get-catalog-products-sku">
+<div class="endpoint-head"><span class="method method-get">GET</span><code class="path">/catalog/products/{sku}</code></div>
+<h4>Get a product</h4>
+<h5>Parameters</h5>
+<div class="table-wrap"><table><thead><tr><th>Name</th><th>In</th><th>Type</th><th>Required</th><th>Description</th></tr></thead><tbody><tr><td>sku</td><td>path</td><td>string</td><td>yes</td><td>Product code, for example <code>TB-AD-REC</code></td></tr></tbody></table></div>
+<h5>Example response</h5>
+<pre class="code" data-lang="json"><code>{
+  &quot;sku&quot;: &quot;TB-AD-REC&quot;,
+  &quot;name&quot;: &quot;Call Recording Vault&quot;,
+  &quot;family&quot;: &quot;Tonebridge Phone&quot;,
+  &quot;type&quot;: &quot;addon&quot;,
+  &quot;unit&quot;: &quot;user&quot;,
+  &quot;requires&quot;: [
+    &quot;TB-PH-ESS&quot;,
+    &quot;TB-PH-PRO&quot;,
+    &quot;TB-PH-CC&quot;
+  ],
+  &quot;quantity_rule&quot;: &quot;at_most_base&quot;,
+  &quot;terms&quot;: [
+    {
+      &quot;term&quot;: &quot;P1M&quot;,
+      &quot;msrp&quot;: 6.0,
+      &quot;partner_cost&quot;: 4.5
+    },
+    {
+      &quot;term&quot;: &quot;P1Y&quot;,
+      &quot;msrp&quot;: 5.0,
+      &quot;partner_cost&quot;: 3.75
+    }
+  ],
+  &quot;currency&quot;: &quot;USD&quot;,
+  &quot;status&quot;: &quot;active&quot;
+}</code></pre>
+</div>
+<div class="table-wrap"><table><thead><tr><th>SKU</th><th>Type</th><th>Unit</th><th>MSRP P1M / P1Y (USD)</th><th>Partner cost P1M / P1Y (USD)</th></tr></thead><tbody><tr><td><code>TB-PH-ESS</code></td><td>edition</td><td>user</td><td>17.00 / 14.00</td><td>12.75 / 10.50</td></tr><tr><td><code>TB-PH-PRO</code></td><td>edition</td><td>user</td><td>26.00 / 22.00</td><td>19.50 / 16.50</td></tr><tr><td><code>TB-PH-CC</code></td><td>edition</td><td>user</td><td>75.00 / 65.00</td><td>56.25 / 48.75</td></tr><tr><td><code>TB-AD-REC</code></td><td>addon</td><td>user</td><td>6.00 / 5.00</td><td>4.50 / 3.75</td></tr><tr><td><code>TB-AD-AIT</code></td><td>addon</td><td>user</td><td>9.00 / 7.50</td><td>6.75 / 5.63</td></tr><tr><td><code>TB-NUM-LOC</code></td><td>addon</td><td>number</td><td>5.00 / 5.00</td><td>3.75 / 3.75</td></tr><tr><td><code>TB-NUM-TF</code></td><td>addon</td><td>number</td><td>10.00 / 10.00</td><td>7.50 / 7.50</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>Term code</th><th>Meaning</th></tr></thead><tbody><tr><td><code>P1M</code></td><td>Monthly term, renews every month</td></tr><tr><td><code>P1Y</code></td><td>One-year term, renews every year</td></tr></tbody></table></div><nav class="docs-pager"><a href="authentication.html">← Authentication</a><a href="customers.html">Customers →</a></nav></article></div></section>
+</main>
+<footer class="site-footer">
+<div class="container footer-grid">
+<div class="footer-brand"><a class="brand" href="../index.html"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="var(--primary)"/><rect x="8" y="12" width="3" height="8" rx="1.5" fill="var(--accent)"/><rect x="13" y="8" width="3" height="16" rx="1.5" fill="var(--accent)"/><rect x="18" y="10" width="3" height="12" rx="1.5" fill="var(--accent)"/><rect x="23" y="13" width="3" height="6" rx="1.5" fill="var(--accent)"/></svg><span class="wordmark">Tonebridge</span></a><p>Business phone, video meetings and contact center in one cloud platform, delivered with partners in 60 countries.</p>
+<p class="small">Tonebridge Communications, Inc.<br>1700 Larkspur Avenue, Suite 600, Denver, CO 80202, United States</p></div>
+<div><h4>Products</h4><ul><li><a href="../products/business-phone.html">Tonebridge Phone</a></li><li><a href="../products/contact-center.html">Tonebridge Contact Center</a></li><li><a href="../products/recording-transcription.html">Call Recording Vault and AI Transcription</a></li><li><a href="../products/numbers.html">Tonebridge Numbers</a></li><li><a href="../products/global-calling.html">Global Calling and SMS</a></li></ul></div>
+<div><h4>Resources</h4><ul><li><a href="../developers.html">Developers</a></li><li><a href="../docs/index.html">Partner API reference</a></li><li><a href="../pricing.html">Pricing</a></li><li><a href="../solutions.html">Solutions</a></li></ul></div>
+<div><h4>Company</h4><ul><li><a href="../company.html">About us</a></li><li><a href="../partners.html">Partner program</a></li><li><a href="../contact.html">Contact sales</a></li><li><a href="../contact.html?topic=support">Support</a></li></ul></div>
+<div><h4>Legal</h4><ul><li><a href="../legal/terms.html">Terms of service</a></li><li><a href="../legal/privacy.html">Privacy notice</a></li></ul></div>
+</div>
+<div class="container footer-bottom"><span>© 2026 Tonebridge Communications, Inc.. All rights reserved.</span><span>tonebridge.example</span></div>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

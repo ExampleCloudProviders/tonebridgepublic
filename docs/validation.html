@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order validation and rules | Tonebridge</title>
+<meta name="description" content="Dry-run an order before placing it, and the commercial rules the API enforces.">
+<meta property="og:title" content="Order validation and rules | Tonebridge">
+<meta property="og:description" content="Dry-run an order before placing it, and the commercial rules the API enforces.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<style>:root{--primary:#0d9488;--primary-dark:#0f766e;--accent:#fbbf24;--ink:#0b1f1e;--hero-from:#042f2e;--hero-to:#0f766e;--font:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif}</style>
+</head>
+<body>
+<div class="announce"><a href="../products/recording-transcription.html">New: AI Transcription now summarises every call in 31 languages <span aria-hidden="true">→</span></a></div>
+<header class="site-header">
+<div class="container header-inner">
+<a class="brand" href="../index.html" aria-label="Tonebridge home"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="var(--primary)"/><rect x="8" y="12" width="3" height="8" rx="1.5" fill="var(--accent)"/><rect x="13" y="8" width="3" height="16" rx="1.5" fill="var(--accent)"/><rect x="18" y="10" width="3" height="12" rx="1.5" fill="var(--accent)"/><rect x="23" y="13" width="3" height="6" rx="1.5" fill="var(--accent)"/></svg><span class="wordmark">Tonebridge</span></a>
+<button class="nav-toggle" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
+<nav class="main-nav" aria-label="Main"><a href="../products/index.html">Products</a><a href="../solutions.html">Solutions</a><a href="../pricing.html">Pricing</a><a href="../partners.html">Partners</a><a href="../developers.html" class="active">Developers</a><a href="../company.html">Company</a></nav>
+<div class="header-actions"><a class="link-quiet" href="../contact.html">Contact</a><a class="btn btn-primary btn-sm" href="../contact.html?topic=sales">Book a demo</a></div>
+</div>
+</header>
+<main id="main">
+<section class="docs-hero"><div class="container"><p class="eyebrow"><a href="index.html">Tonebridge Partner API and Usage Billing Files</a></p><h1>Order validation and rules</h1><p class="lead-dark">Dry-run an order before placing it, and the commercial rules the API enforces.</p></div></section>
+<section class="section"><div class="container docs-layout"><aside class="docs-nav"><p class="docs-nav-title">Partner API reference</p><a href="index.html">Overview</a><a href="getting-started.html">Getting started</a><a href="authentication.html">Authentication</a><a href="catalog.html">Catalog and pricing</a><a href="customers.html">Customers</a><a href="resellers.html">Resellers</a><a href="subscriptions.html">Seat subscriptions</a><a href="addons.html">Add-ons</a><a href="users-numbers.html">Users, licences and numbers</a><a href="validation.html" class="active">Order validation and rules</a><a href="webhooks.html">Webhooks</a><a href="usage-billing-file.html">Usage billing file</a><a href="cdr-file.html">CDR detail file</a><a class="docs-md" href="tonebridge-api.md">Download as Markdown</a></aside><article class="docs-content prose"><p>Send any <code>POST /subscriptions</code>, <code>PATCH /subscriptions/{id}</code>, <code>POST /subscriptions/{id}/change-edition</code> or add-on request with <code>&quot;dry_run&quot;: true</code> to check it against the rules below without placing it. The response lists every violation and, when the order is valid, the price and proration it would create.</p>
+<div class="endpoint" id="post-subscriptions">
+<div class="endpoint-head"><span class="method method-post">POST</span><code class="path">/subscriptions</code></div>
+<h4>Validate an order (dry run)</h4>
+<h5>Example request</h5>
+<pre class="code" data-lang="json"><code>{
+  &quot;customer_id&quot;: &quot;acc_7HD2LQ&quot;,
+  &quot;sku&quot;: &quot;TB-PH-ESS&quot;,
+  &quot;quantity&quot;: 2,
+  &quot;term&quot;: &quot;P1Y&quot;,
+  &quot;billing_frequency&quot;: &quot;monthly&quot;,
+  &quot;addons&quot;: [
+    {
+      &quot;sku&quot;: &quot;TB-AD-REC&quot;,
+      &quot;quantity&quot;: 4
+    }
+  ],
+  &quot;dry_run&quot;: true
+}</code></pre>
+<h5>Example response</h5>
+<pre class="code" data-lang="json"><code>{
+  &quot;valid&quot;: false,
+  &quot;violations&quot;: [
+    {
+      &quot;code&quot;: &quot;quantity_below_minimum&quot;,
+      &quot;field&quot;: &quot;quantity&quot;,
+      &quot;message&quot;: &quot;Tonebridge Phone subscriptions require at least 3 users.&quot;
+    },
+    {
+      &quot;code&quot;: &quot;addon_quantity_exceeds_base&quot;,
+      &quot;field&quot;: &quot;addons[0].quantity&quot;,
+      &quot;message&quot;: &quot;Call Recording Vault quantity cannot exceed 2.&quot;
+    }
+  ]
+}</code></pre>
+</div>
+<pre class="code" data-lang="json"><code>{
+  &quot;valid&quot;: true,
+  &quot;violations&quot;: [],
+  &quot;quote&quot;: {
+    &quot;currency&quot;: &quot;USD&quot;,
+    &quot;lines&quot;: [
+      {&quot;sku&quot;: &quot;TB-PH-ESS&quot;, &quot;quantity&quot;: 5, &quot;term&quot;: &quot;P1Y&quot;, &quot;partner_cost&quot;: 10.50, &quot;msrp&quot;: 14.00, &quot;monthly_amount&quot;: 52.50}
+    ],
+    &quot;first_invoice&quot;: 52.50
+  }
+}</code></pre>
+<div class="table-wrap"><table><thead><tr><th>Rule</th><th>Applies to</th><th>Error code</th></tr></thead><tbody><tr><td>Minimum 3 users per subscription</td><td>All editions</td><td><code>quantity_below_minimum</code></td></tr><tr><td>Maximum 5,000 users per subscription without approval</td><td>All editions</td><td><code>quantity_above_maximum</code></td></tr><tr><td>One subscription per edition and customer</td><td>All editions</td><td><code>subscription_exists</code></td></tr><tr><td>Decreases only at renewal on annual terms</td><td><code>P1Y</code> subscriptions and add-ons</td><td><code>decrease_not_allowed</code></td></tr><tr><td>Quantity cannot go below assigned seats</td><td>All editions</td><td><code>quantity_below_assigned</code></td></tr><tr><td>Cancellation effective at the end of the term, no refund</td><td>All subscriptions</td><td>returned as <code>effective_date</code></td></tr><tr><td>Downgrades applied at renewal</td><td>Edition changes</td><td>returned as <code>effective: at_renewal</code></td></tr><tr><td>Per-user add-on quantity at most the subscription quantity</td><td><code>TB-AD-REC</code>, <code>TB-AD-AIT</code></td><td><code>addon_quantity_exceeds_base</code></td></tr><tr><td>Validated emergency address before the first order</td><td>All editions</td><td><code>emergency_address_missing</code></td></tr><tr><td>One trial per customer, up to 10 users, 14 days</td><td>All editions</td><td><code>trial_already_used</code></td></tr></tbody></table></div><nav class="docs-pager"><a href="users-numbers.html">← Users, licences and numbers</a><a href="webhooks.html">Webhooks →</a></nav></article></div></section>
+</main>
+<footer class="site-footer">
+<div class="container footer-grid">
+<div class="footer-brand"><a class="brand" href="../index.html"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="var(--primary)"/><rect x="8" y="12" width="3" height="8" rx="1.5" fill="var(--accent)"/><rect x="13" y="8" width="3" height="16" rx="1.5" fill="var(--accent)"/><rect x="18" y="10" width="3" height="12" rx="1.5" fill="var(--accent)"/><rect x="23" y="13" width="3" height="6" rx="1.5" fill="var(--accent)"/></svg><span class="wordmark">Tonebridge</span></a><p>Business phone, video meetings and contact center in one cloud platform, delivered with partners in 60 countries.</p>
+<p class="small">Tonebridge Communications, Inc.<br>1700 Larkspur Avenue, Suite 600, Denver, CO 80202, United States</p></div>
+<div><h4>Products</h4><ul><li><a href="../products/business-phone.html">Tonebridge Phone</a></li><li><a href="../products/contact-center.html">Tonebridge Contact Center</a></li><li><a href="../products/recording-transcription.html">Call Recording Vault and AI Transcription</a></li><li><a href="../products/numbers.html">Tonebridge Numbers</a></li><li><a href="../products/global-calling.html">Global Calling and SMS</a></li></ul></div>
+<div><h4>Resources</h4><ul><li><a href="../developers.html">Developers</a></li><li><a href="../docs/index.html">Partner API reference</a></li><li><a href="../pricing.html">Pricing</a></li><li><a href="../solutions.html">Solutions</a></li></ul></div>
+<div><h4>Company</h4><ul><li><a href="../company.html">About us</a></li><li><a href="../partners.html">Partner program</a></li><li><a href="../contact.html">Contact sales</a></li><li><a href="../contact.html?topic=support">Support</a></li></ul></div>
+<div><h4>Legal</h4><ul><li><a href="../legal/terms.html">Terms of service</a></li><li><a href="../legal/privacy.html">Privacy notice</a></li></ul></div>
+</div>
+<div class="container footer-bottom"><span>© 2026 Tonebridge Communications, Inc.. All rights reserved.</span><span>tonebridge.example</span></div>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>
